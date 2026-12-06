@@ -1,19 +1,19 @@
-"""Figure 4 (Section 6.1): growth of f along the real axis and on circles.
+"""Figure 4 (Section 6): growth of f along the real axis and on circles.
 
-Left: the paths H(t, 0) for t > 0 (gold) and t < 0 (brown), each to the
-edge of the window, in the real plane, with the boundary of the real
+Left: the paths H(t, 0) for t > 0 (gold) and t < 0 (brown, dotted), each
+to the edge of the window, in the real plane, with the boundary of the real
 basin Omega, the real points K^- of R^2 with bounded backward orbits,
 through the saddle q = (3/4, 3/8) (dark purple), and level curves
 (green) of the backward Green function G^- = 1/3, 2/3, ..., 3, light
-to dark.  Right, against log_4|t|: A(t)/|t| for t < 0 (brown) and
+to dark.  Right, against log_4|t|: A(t)/|t| for t < 0 (brown, dotted) and
 t > 0 (gold), where
 A(t) = G^-(H(t, 0)), and T(|t|)/|t| (black) for the Nevanlinna
 characteristic T of t -> f(t, 0), dashed.  One legend under each panel.
 
 The layout constants below (figure size, axes boxes in figure
 fractions, and the horizontal extent of the crop in inches) match the
-companion paper's flow-line figure.  Double precision; numerical
-illustration only.
+flow-line figure of the related paper on the real dynamics.  Double
+precision; numerical illustration only.
 
     python make_fig_growth.py [--out FILE.pdf]
 """
@@ -34,6 +34,7 @@ AX_LEFT = (0.0968436, 0.1853134, 0.3761375, 0.6193731)
 AX_RIGHT = (0.6022245, 0.1853134, 0.2977755, 0.6193731)
 X_EXTENT = (0.2128223, 6.2246832)           # inches, crop
 GOLD, BROWN = '#c08a00', '#8c3d10'   # t > 0, t < 0
+DOT_LS = (0, (1, 1.3))               # t < 0 is dotted, not only brown
 PURPLE = '#5b2c83'                  # K^- (dark purple)
 DOT = 1.9                           # 0.6 of the former marker size 3
 S_MAX = 3.5                         # right panel: 0 <= log_4 r <= 3.5
@@ -88,7 +89,7 @@ def main(out=None):
     a.contour(xs, ys, inside.astype(float), levels=[.5], colors='k',
               linewidths=.8)
     a.plot(Hp[0].real, Hp[1].real, color=GOLD, lw=1.1)
-    a.plot(Hn[0].real, Hn[1].real, color=BROWN, lw=1.1)
+    a.plot(Hn[0].real, Hn[1].real, color=BROWN, lw=1.1, ls=DOT_LS)
     for side in (-1, 1):                    # U into 0, U' outward
         ub = fnum.unstable_branch(steps=60 if side < 0 else 34,
                                   side=side)
@@ -99,7 +100,7 @@ def main(out=None):
     a.set_ylabel('$y$', labelpad=1)
     a.set_title(f'$H(t,0)$ and level curves of ${GM}$', fontsize=9.5)
     b.plot(s_win, Ap, color=GOLD, lw=1.1)
-    b.plot(s_win, An, color=BROWN, lw=1.1)
+    b.plot(s_win, An, color=BROWN, lw=1.1, ls=DOT_LS)
     b.plot(sT, TT, color='k', lw=1.1, ls=(0, (4, 2)))
     b.set_xlim(0, S_MAX)
     b.set_ylim(0, 4)
@@ -124,7 +125,7 @@ def main(out=None):
                                                          pad=0)},
                bbox_to_anchor=(AX_LEFT[0] - 0.03, 0.085), **kw)
     # right legend, under the right panel: the paths and the growth
-    hr = [Line2D([], [], color=BROWN, lw=1.1),
+    hr = [Line2D([], [], color=BROWN, lw=1.1, ls=DOT_LS),
           Line2D([], [], color=GOLD, lw=1.1),
           Line2D([], [], color='k', lw=1.1, ls=(0, (4, 2)))]
     lr = ['$H(t,0)$ and $A(t)/|t|$, $t<0$',

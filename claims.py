@@ -27,7 +27,7 @@ def report(where, claim, paper, computed):
 
 
 def ratio_on_V():
-    """Sec. 5.2: v/u on the zero curve V takes essentially all values."""
+    """Sec. 5.3: v/u on the zero curve V takes essentially all values."""
     xs, inS, U, V, Lu, Lv = common.s_grid()
     ok = inS & np.isfinite(U) & (abs(U) > 0)
     r = V[ok]/U[ok]
@@ -39,19 +39,19 @@ def ratio_on_V():
     C = np.zeros((n, n), bool)
     C[i[m], j[m]] = True
     inner = C[n//4:3*n//4, n//4:3*n//4].mean()
-    report('Sec. 5.2', 'v/u takes essentially all values on V',
+    report('Sec. 5.3', 'v/u takes essentially all values on V',
            'yes', 'grid samples hit %.1f%% of cells of [-4,4]^2 and %.1f%% '
            'of [-2,2]^2 (cells 0.05); max |v/u| %.0f'
            % (100*C.mean(), 100*inner, abs(r).max()))
 
 
 def growth_on_axis():
-    """Sec. 6.1: G^-(H(t, 0))/t on two intervals of t."""
+    """Sec. 6: G^-(H(t, 0))/t on two intervals of t."""
     import verify_growth
     (lo1, hi1), (lo2, hi2), ok = verify_growth.certify()
     lo1, hi1, lo2, hi2 = (float(mp.mpf(x._mpi_[k])) for x, k in
                           ((lo1, 0), (hi1, 1), (lo2, 0), (hi2, 1)))
-    report('Sec. 6.1', 'A(t)/t < 1.71 on [1.37, 1.38], > 2.96 on '
+    report('Sec. 6', 'A(t)/t < 1.71 on [1.37, 1.38], > 2.96 on '
            '[2.49, 2.51] (certified)', '[1.691, 1.704]; [2.966, 2.972]',
            '[%.4f, %.4f]; [%.4f, %.4f]' % (lo1, hi1, lo2, hi2))
     t = np.linspace(1, 4, 30001)
@@ -60,7 +60,7 @@ def growth_on_axis():
         X, Y = fnum.H(sign*t, 0*t)
         r = fnum.G_minus(X.real, Y.real)/t
         vals[sign] = (r.min(), r.max())
-    report('Sec. 6.1', 'range of A(t)/t over a period; negative axis',
+    report('Sec. 6', 'range of A(t)/t over a period; negative axis',
            '[1.670, 2.973]; [3.683, 3.748]',
            '[%.4f, %.4f]; [%.4f, %.4f]' % (vals[1] + vals[-1]))
 
@@ -209,6 +209,35 @@ def edges_and_periods(recompute):
     return D
 
 
+def _winding(fun, r, n=8192):
+    """Winding number of fun around 0 on |t| = r, by summing phase
+    increments; also the largest increment, as a check on n."""
+    t = r*np.exp(2j*np.pi*np.arange(n)/n)
+    v = fun(t)
+    d = np.angle(np.roll(v, -1)/v)
+    return d.sum()/(2*np.pi), abs(d).max()
+
+
+def zeros_of_f0():
+    """Sec. 6, after Remark 6.5: zero counts of f(t, 0) and g(t, 0),
+    by the argument principle on sampled circles (numerical)."""
+    f0 = lambda t: fnum.f(t, 0*t)
+    g0 = lambda t: fnum.g(t, 0*t)
+    inY = []
+    for r in np.linspace(1.47, 5.2, 12):
+        t = r*np.exp(2j*np.pi*np.arange(4096)/4096)
+        x, y = f0(t), g0(t)
+        inY.append(bool(np.all(abs(y) >= np.maximum(abs(x), 1))))
+    report('Sec. 6', 'H(t, 0) in Y for 1.47 <= |t| <= 5.2 (12 sampled '
+           'circles)', 'yes', all(inY))
+    report('Sec. 6', 'zeros of g(t, 0) inside |t| = 1.5, 3, 5', '8',
+           ', '.join('%.3f' % _winding(g0, r)[0] for r in (1.5, 3, 5)))
+    report('Sec. 6', 'zeros of f(t, 0) inside |t| = 5, then 6, 10, 20 '
+           '(k = 0), then 25, 40, 80 (k = 1)', '4, then 16, then 64',
+           ', '.join('%.3f' % _winding(f0, r)[0]
+                     for r in (5, 6, 10, 20, 25, 40, 80)))
+
+
 def accuracy_and_identities():
     rng = np.random.default_rng(1)
     z = rng.uniform(-7, 7, (60, 2))
@@ -219,7 +248,8 @@ def accuracy_and_identities():
         approx = complex(fnum.f(np.array([a]), np.array([b]))[0])
         err = max(err, abs(approx - exact)/max(1, abs(exact)))
     report('Sec. 4.2', 'double-precision H, |z| <= 10', 'about twelve '
-           'digits', 'max relative error %.1e at %d points' % (err, len(z)))
+           'digits', 'max error, scaled by max(1, |f|), %.1e at %d '
+           'points' % (err, len(z)))
 
     with mp.workdps(200):
         f = fnum.f_mp
@@ -240,7 +270,7 @@ def accuracy_and_identities():
 
 # ------------------------------------------------------------------
 # ------------------------------------------------------------------
-# Section 6.1 (Figure 4) and Section 6.4: Nevanlinna characteristics.
+# Section 6 (Figure 4) and Section 7.3: Nevanlinna characteristics.
 N_CHAR = 2000            # angles in [0, pi/3] (midpoint rule)
 
 
@@ -262,7 +292,7 @@ E32_AT_1 = sum(1/factorial(3*n + 1) for n in range(20))   # E_{3,2}(1)
 
 def _test_fE(t):
     """The test function f_E(t) = t E_{3,2}(1 - 8t^3)/E_{3,2}(1) of
-    Sec. 6.5, where w E_{3,2}(w^3) =
+    Sec. 7.6, where w E_{3,2}(w^3) =
     (e^w + om^2 e^{om w} + om e^{om^2 w})/3 for any cube root w of
     1 - 8t^3 (|t| >= 1 here)."""
     om = fnum.OMEGA
@@ -302,27 +332,27 @@ def _extremum(fun, lo, hi, sign):
 
 
 def characteristic():
-    """Sec. 6.1: T(4r) - 4T(r) - 3 log 4 and T(r) + log 4 - (mean of A
+    """Sec. 6: T(4r) - 4T(r) - 3 log 4 and T(r) + log 4 - (mean of A
     on |t| = r)/2 are small for r >= 6 (largest near the dips of the
     profile); the nearly periodic profile of (T(r) + log 4)/r."""
     T = lambda r: _char(_f0, r)
     rs = np.exp(np.linspace(np.log(6), np.log(32), 60))
     dev = max(abs(T(4*r) - 4*T(r) - 3*np.log(4)) for r in rs)
     med = np.median([abs(T(4*r) - 4*T(r) - 3*np.log(4)) for r in rs])
-    report('Sec. 6.1', '|T(4r) - 4T(r) - 3 log 4| for r >= 6',
+    report('Sec. 6', '|T(4r) - 4T(r) - 3 log 4| for r >= 6',
            'less than 1e-4, much smaller away from the dips',
            'max %.1e (near the dip at log_4 r = 2.216), median %.1e, '
            'on 6 <= r <= 32' % (dev, med))
     prof = lambda s: (T(4.0**s) + np.log(4))/4.0**s
     pmin, smin = _extremum(prof, 1.5, 2.5, -1)
     pmax, smax = _extremum(prof, 1.5, 2.5, +1)
-    report('Sec. 6.1', '(T(r) + log 4)/r over a period of log_4 r',
+    report('Sec. 6', '(T(r) + log 4)/r over a period of log_4 r',
            'about 1.355 to 1.685',
            '%.4f (log_4 r = %.4f) to %.4f (log_4 r = %.4f)'
            % (pmin, smin, pmax, smax))
     d = [abs(T(r) + np.log(4) - _mean_A(r)/2)
          for r in (4.0**1.4, 4.0**1.8, 4.0**smin, 4.0**2.6)]
-    report('Sec. 6.1', '|T(r) + log 4 - (mean of A over |t| = r)/2|',
+    report('Sec. 6', '|T(r) + log 4 - (mean of A over |t| = r)/2|',
            'less than 1e-4 for r >= 6',
            '%.1e, %.1e, %.1e (at the dip), %.1e at log_4 r = 1.4, 1.8, '
            '%.3f, 2.6' % (d[0], d[1], d[2], d[3], smin))
@@ -330,16 +360,16 @@ def characteristic():
 
 
 def test_functions(pmin, pmax):
-    """Not in paper (cf. Sec. 6.5): the characteristic of the test
+    """Not in paper (cf. Sec. 7.6): the characteristic of the test
     function f_E(t) = t E_{3,2}(1 - 8t^3)/E_{3,2}(1), and its ratio to
     that of
     t -> f(t, 0)."""
     L = 3*np.sqrt(3)/np.pi
     TF = [_char(_test_fE, 4.0**s)/4.0**s for s in (2, 3, 3.5)]
-    report('Not in paper (cf. Sec. 6.5)', 'T_fE(r)/r -> 3 sqrt 3/pi',
+    report('Not in paper (cf. Sec. 7.6)', 'T_fE(r)/r -> 3 sqrt 3/pi',
            '%.4f' % L,
            'T_fE(r)/r = %.4f, %.4f, %.4f at log_4 r = 2, 3, 3.5' % tuple(TF))
-    report('Not in paper (cf. Sec. 6.5)',
+    report('Not in paper (cf. Sec. 7.6)',
            'apparent eventual range of T_fE/T_f',
            'between 0.98 and 1.22',
            '%.4f to %.4f (= 3 sqrt 3/pi over the profile extremes)'
@@ -360,6 +390,7 @@ def main():
     edges_and_periods(args.recompute)
     ratio_on_V()
     growth_on_axis()
+    zeros_of_f0()
     accuracy_and_identities()
     test_functions(*characteristic())
     print('done in %.0f s' % (time.time() - t0))

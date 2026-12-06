@@ -1,10 +1,10 @@
-"""Certified illustration for Section 6.1: the backward escape rate
-A(t) = G^-(H(t, 0)) is far from homogeneous.  Theorem 6.3 (t -> f(t, 0)
-does not have completely regular growth) has a proof without
-computation; this script certifies the oscillation that suggested it,
-and gives a second, computational proof via the first step of the
-proof of Theorem 6.3.  Run (under a second; no caches, no other
-modules of this repository):
+"""Certified computation for Section 6: the backward escape rate
+A(t) = G^-(H(t, 0)) is far from homogeneous on the positive axis.
+No proof in the paper uses this script.  Theorem 6.4 (t -> f(t, 0)
+does not have completely regular growth) and Theorem D are proved by
+hand on the negative axis, via Lemma 6.3; this script certifies the
+size of the oscillation on the positive axis, which suggested them.
+Run (under a second; no caches, no other modules of this repository):
 
     python verify_growth.py
 
@@ -52,10 +52,11 @@ Steps, with Q^{-1}(X, Y) = (4Z, 4Y - 32 Z^2), Z = X - 4Y^2:
    A(t)/t >= (log min|Y| + (log 284)/3)/(4^12 t) and
    A(t)/t <= (log max|Y| + (log 804)/3)/(4^12 t).
 6. The minimum and maximum over the 20 pieces give the enclosures,
-   printed to 8 digits as [1.6912613, 1.7031209] and
-   [2.9661488, 2.9714061]; the comparisons use the exact endpoints.
+   printed to 7 decimals, rounded outward, as [1.6912612, 1.7031209]
+   and [2.9661487, 2.9714061]; the comparisons use the exact
+   endpoints.
 """
-from mpmath import iv, mpf, nstr
+from mpmath import iv, mpf, floor, ceil
 
 iv.dps = 50
 N, EXTRA, PIECES = 20, 12, 20
@@ -108,13 +109,19 @@ def certify():
     return (lo1, hi1), (lo2, hi2), ok
 
 
+def outward(lo, hi, d=7):
+    """The interval [lo, hi] widened to d decimals, as strings."""
+    s = mpf(10)**d
+    return ('%.*f' % (d, floor(mpf(lo._mpi_[0])*s)/s),
+            '%.*f' % (d, ceil(mpf(hi._mpi_[1])*s)/s))
+
+
 def main():
     (lo1, hi1), (lo2, hi2), ok = certify()
     for (a, b), (lo, hi) in ((('1.37', '1.38'), (lo1, hi1)),
                              (('2.49', '2.51'), (lo2, hi2))):
         print('A(t)/t for t in [%s, %s] lies in [%s, %s]'
-              % (a, b, nstr(mpf(lo._mpi_[0]), 8),
-                 nstr(mpf(hi._mpi_[1]), 8)))
+              % ((a, b) + outward(lo, hi)))
     print('A(t)/t < 1.71 on the first and > 2.96 on the second:', ok)
     assert ok
 

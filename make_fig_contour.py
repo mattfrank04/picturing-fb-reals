@@ -1,6 +1,7 @@
 """Figure 1: contours of f on [-3,3]^2 (top); on [-1,2]^2, the contours
-f = +-1, the real zero curve of f, and the points (v/2, u/2) for its
-zeros (u, v) = M^{-1} K(w, 0), w real in S (bottom).
+f = +-1, the real zero curve of f, and the points (y/2, x/2) for its
+real zeros (x, y) (bottom).  In the code these zeros are written
+(u, v) = M^{-1} K(w, 0), w real in S, as in make_fig_S.py.
 
 Contours: double-precision H (Taylor series with backward iteration).
 Zeros: the forward route, no root-finding in f.  About 25 s.
@@ -79,9 +80,6 @@ def main(out=None):
     ax.plot([x0, x1], [x0, x1], '--', color='0.35', lw=.7)
     ax.add_patch(plt.Rectangle((-1, -1), 3, 3, fill=False, ec='0.3',
                                lw=.8, ls=':'))
-    ax.plot([], [], color=RED, lw=2, label='$f=0$, upper edge')
-    ax.plot([], [], color=BLUE, lw=2, label='$f=0$, lower edge')
-    ax.legend(loc='lower right', fontsize=9, frameon=False)
     ax.set(xlim=(x0, x1), ylim=(x0, x1), aspect='equal')
     ax.set_xlabel('$x$', labelpad=1)
     ax.set_ylabel('$y$')
@@ -108,15 +106,11 @@ def main(out=None):
         keep = (px < a1 + .2) & (py < a1 + .2)
         b.plot(px[keep], py[keep], color=RED if end > 0 else BLUE,
                lw=1.3, ls=(0, (4, 2.5)), zorder=5)
-    b.plot([], [], color='0.3', lw=2, label='$f(u,v)=0$')
-    b.plot([], [], color='0.3', lw=1.3, ls=(0, (4, 2.5)),
-           label='$(v/2,\\,u/2)$ with $f(u,v)=0$')
-    b.legend(loc='lower right', fontsize=9, frameon=False)
     b.set(xlim=(a0, a1), ylim=(a0, a1), aspect='equal')
     b.set_xlabel('$x$', labelpad=1)
     b.set_ylabel('$y$')
     b.set_title('Contours $f=\\pm1$ and $f=0$ on $[-1,2]^2$, and the '
-                'points $(v/2,u/2)$', fontsize=11)
+                'points $(y/2,x/2)$', fontsize=11)
     common.savefig(fig, out, dpi=140)
 
 

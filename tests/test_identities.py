@@ -218,8 +218,8 @@ def test_vertical_slice(w):
 
 
 def test_growth_on_axis_not_regular():
-    """Sec. 6.1: the certificate of verify_growth.py on two short pieces,
-    including its checks that the iterates escape."""
+    """Sec. 6: the certificate of verify_growth.py on two short pieces,
+    including its checks that the iterates escape (no proof uses it)."""
     from mpmath import iv
     import verify_growth
     lo1, hi1 = verify_growth.piece(iv.mpf(['1.3749', '1.3751']))
@@ -237,3 +237,10 @@ def test_double_precision_far_out():
         Xm, Ym = fnum.H_mp(mp.mpc(t.real, t.imag), 0, n=200, dps=60)
         assert abs(X[0] - complex(Xm)) <= 1e-12*abs(complex(Xm))
         assert abs(Y[0] - complex(Ym)) <= 1e-12*abs(complex(Ym))
+
+
+def test_undetermined_orbit_is_nan():
+    """q = (3/4, 3/8) is a fixed point of P, so its orbit neither tends
+    to 0 nor escapes: K(q) must come back nan, not rescaled."""
+    X, Y = fnum.K(np.array([0.75]), np.array([0.375]))
+    assert np.isnan(X[0]) and np.isnan(Y[0])

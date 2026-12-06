@@ -1,14 +1,18 @@
-"""Numerical tools for the paper "A Fatou-Bieberbach Definition of the
-Reals That Does Not Come from Exponential Quotients", in the paper's
-notation throughout.
+"""Numerical tools for the Henon map P(x, y) = (x^2 + y/2, x/2) and
+the Fatou-Bieberbach map H = (f, g) of its attracting basin.
 
-    M(x, y) = (y/2, x/2)  (7),
-    M^{-1}(x, y) = (2y, 2x),            M^2 = 1/4,
-    T(x, y) = (x, y + 2x^2)  (a shear), P = M o T:
-    P(x, y) = (x^2 + y/2, x/2),         P^{-1}(x, y) = (2y, 2x - 8y^2).
+This file is shared, byte for byte, by the repositories
+picturing-fb-reals and picturing-fb-dynamics, which accompany two
+papers by Matthew Frank.  It refers to no numbered result of either
+paper; each repository's README gives the correspondence.
 
-B (bold in the paper) is the basin of 0 under P and under Q = P o P.
-K = lim 4^n Q^n = lim M^{-n} P^n on B (equations (14), (15) of the paper),
+    M(x, y) = (y/2, x/2),               M^{-1}(x, y) = (2y, 2x),
+    M^2 = 1/4,                          T(x, y) = (x, y + 2x^2),
+    P = M o T:  P(x, y) = (x^2 + y/2, x/2),
+    P^{-1}(x, y) = (2y, 2x - 8y^2).
+
+B is the basin of 0 under P and under Q = P o P.
+K = lim 4^n Q^n = lim M^{-n} P^n on B (the linearization),
 H = (f, g) = K^{-1}, g(z) = f(M^{-1} z)/2, and f is the entire function
 with
 
@@ -18,20 +22,26 @@ V_g = {z : f(4z) = 4f(z)} = {g = 0} = H^{-1}(C x {0}) is mapped by f onto
 S = {f(z) : f(4z) = 4f(z)} = {w : (w, 0) in B},
 with inverse w -> K(w, 0).  The figures use (u, v) = M^{-1} K(w, 0),
 the zero of f over w, so that f(u, v) = 0 and f(v/2, u/2) = w.
-Sets are bold in the paper (B, S, V_g, V_f, U) and plain here.
+Sets are bold in the papers (B, S, V_g, V_f, U) and plain here.
 
 Main entry points
 -----------------
 P, P_inv, M, M_inv, T, T_inv, T_k_inv : the maps above
-taylor_coefficients(N, exact)  : Taylor coefficients of f, recursion (11)
+taylor_coefficients(N, exact)  : Taylor coefficients of f, by their
+                                 recursion
 H(x, y), f(x, y), g(x, y)      : double precision, on arrays
-H_mp(x, y), f_mp(x, y)         : multiprecision, shear product (18)-(19)
-K(x, y)                        : forward limit (15), on arrays
+H_mp(x, y), f_mp(x, y)         : multiprecision, by the shear product
+K(x, y)                        : the forward limit, on arrays
 K_w(w), K_w_mp(w)              : K(w, 0), scalar
 uv_from_w(w)                   : (u, v) = M^{-1} K(w, 0) = K(0, 2w)
 K_w_grid(W)                    : vectorized escape test for S and the
                                  sizes of u and v on a grid
 in_S(W)                        : membership in S, on arrays
+zeros_on_grid, newton          : zeros of u (or v) in S; Newton's method
+in_basin(x, y)                 : membership in B, on arrays
+unstable_branch()              : a branch of the real unstable manifold
+                                 of the saddle q = (3/4, 3/8)
+G_minus(X, Y)                  : the backward Green function of P
 """
 from fractions import Fraction
 import numpy as np
@@ -91,7 +101,7 @@ def sigma(x, y):
 
 
 # ------------------------------------------------------------------
-# Taylor coefficients, by the recursion (11):
+# Taylor coefficients, by the recursion
 #   c[a,b] (1 - 4^(d-1)) = [ sum_{i+j=d} h_i h_j ]_{a,b},  d = a + b,
 # with h(x, y) = f(2y, 2x), so h_i(x, y) = 2^i f_i(y, x).
 # ------------------------------------------------------------------
@@ -184,7 +194,7 @@ def g(x, y):
 
 
 # ------------------------------------------------------------------
-# H in multiprecision: the shear product (18)-(19),
+# H in multiprecision: the shear product
 #   P^{-n} o M^n = T_0^{-1} o T_1^{-1} o ... o T_{n-1}^{-1} -> H,
 # with error O(2^-n).  The inverse shears amplify rounding, so many
 # digits are needed.
@@ -219,12 +229,13 @@ def backward_limit_mp(x, y, n=200, dps=200):
 
 
 # ------------------------------------------------------------------
-# The forward route.  For p in B, K(p) = lim M^{-n} P^n(p) (15).
+# The forward route.  For p in B, K(p) = lim M^{-n} P^n(p).
 # Iterating P toward the attracting fixed point is stable and M^{-1}
 # is exact.  The orbit is stopped when |x| + |y|/2 < tol.
 # ------------------------------------------------------------------
 def K(x, y, tol=1e-15, maxit=3000, esc=1e6):
-    """K(x, y) on arrays; nan where the orbit escapes (p not in B)."""
+    """K(x, y) on arrays; nan where the orbit escapes (p not in B) or
+    neither converges nor escapes within maxit steps (undetermined)."""
     x = np.array(x, dtype=complex, ndmin=1)
     y = np.array(y, dtype=complex, ndmin=1)
     n = np.zeros(x.shape, int)
@@ -239,6 +250,8 @@ def K(x, y, tol=1e-15, maxit=3000, esc=1e6):
                 break
             x[live], y[live] = P(x[live], y[live])
             n[live] += 1
+        live &= abs(x) + abs(y)/2 >= tol
+        x[live] = y[live] = np.nan
         for k in range(n.max() if n.size else 0):
             m = n > k
             x[m], y[m] = M_inv(x[m], y[m])
@@ -247,13 +260,16 @@ def K(x, y, tol=1e-15, maxit=3000, esc=1e6):
 
 def _uv_loop(a, b, tol, maxit, esc):
     """Iterate P from (a, b) = (w, 0) and apply M^{-1} once more than
-    the number of steps: returns M^{-1} K(w, 0), or None on escape."""
+    the number of steps: returns M^{-1} K(w, 0), or None on escape or
+    if the orbit is still undetermined after maxit steps."""
     k = 1
     while abs(a) + abs(b)/2 > tol and k < maxit:
         a, b = P(a, b)
         k += 1
-        if esc is not None and not abs(a) < esc:
+        if not abs(a) < esc:
             return None
+    if abs(a) + abs(b)/2 > tol:
+        return None
     for _ in range(k):
         a, b = M_inv(a, b)
     return a, b
@@ -277,8 +293,10 @@ def K_w(w, tol=1e-14, maxit=3000):
 
 def K_w_mp(w, tol_exp=45, uv=False):
     """K(w, 0) in multiprecision (or M^{-1} K(w, 0) if uv); use inside
-    mp.workdps."""
-    r = _uv_loop(w, mp.mpf(0)*w, mp.mpf(10)**(-tol_exp), 20000, None)
+    mp.workdps; None if the orbit escapes or is undetermined."""
+    r = _uv_loop(w, mp.mpf(0)*w, mp.mpf(10)**(-tol_exp), 20000, 1e6)
+    if r is None:
+        return None
     return r if uv else M(*r)
 
 
@@ -329,8 +347,8 @@ def in_S(W, **kw):
 
 
 # ------------------------------------------------------------------
-# Curves in S on which u (or v) is real, traced from the zeros of u
-# by Newton continuation.  comp = 0 for u, 1 for v.
+# u and v on S: zeros of u (or v), and Newton's method for u(w) = c
+# (or v(w) = c).  comp = 0 for u, 1 for v.
 # ------------------------------------------------------------------
 def comp_of(w, comp=0):
     """u(w) (comp 0) or v(w) (comp 1) for (u, v) = M^{-1} K(w, 0)."""
@@ -381,42 +399,9 @@ def zeros_on_grid(xs, inS, L2, comp=0):
     return np.array(out)
 
 
-def trace(z0, w1, sign, factor=1.15):
-    """Follow the curve {u real} from w1 with |u| increasing by the
-    given factor per step until |u| > 1e15; returns [z0, w1, ...]."""
-    w, val, path = w1, abs(comp_of(w1)), [z0, w1]
-    while val < 1e15:
-        val *= factor
-        w2 = newton(w, sign*val)
-        if w2 is None or abs(w2 - w) > 0.05:
-            break
-        w = w2
-        path.append(w)
-    return np.array(path)
-
-
-def branches(z0, double=False, eps=1e-3, factor=1.15):
-    """The curves {u real} starting at a zero z0 of u, as a list of
-    (sign of u, path).  At the double zero w = 0, u ~ (16/3) w^2."""
-    if double:
-        starts = [(eps, 1), (-eps, 1), (1j*eps, -1), (-1j*eps, -1)]
-    else:
-        d = 1/d_comp(z0)
-        d /= abs(d)                           # u increases along d
-        starts = [(z0 + eps*d, 1), (z0 - eps*d, -1)]
-    out = []
-    for w1, s in starts:
-        w1 = newton(w1, s*abs(comp_of(w1)))
-        if w1 is not None:
-            out.append((s, trace(z0, w1, s, factor)))
-    return out
-
-
 # ------------------------------------------------------------------
-# The real basin and the flow lines of Q = P^2 (companion paper).
-# Since M^2 = 1/4, Q^s = H o 4^{-s} o K is a flow on B with
-# Q^1 = P^2; its flow lines are the images H(R_phi) of the rays
-# R_phi = {r (cos phi, sin phi) : r > 0}.
+# The real basin, the unstable branch of the saddle q, and the
+# backward Green function.
 # ------------------------------------------------------------------
 def in_basin(x, y, maxit=800, tol=1e-8, esc=1e8):
     """Membership in B, by escape testing, on arrays.  Points whose
@@ -437,38 +422,6 @@ def in_basin(x, y, maxit=800, tol=1e-8, esc=1e8):
             if not (st == 0).any():
                 break
     return st == 1
-
-
-def flow_line(phi, n=3000, kmin=-6, kmax=3, dps=120, big=1e6):
-    """The flow line H(R_phi), sampled at r = 4^(k + j/n),
-    kmin <= k <= kmax, 0 <= j < n.
-
-    Only the seed period 1 <= r < 4 is evaluated by the shear product
-    (H_mp); since H(4z) = P^{-2}(H(z)) and H(z/4) = P^2(H(z)), the
-    other periods follow by applying P^{-2} outward and P^2 inward, two
-    polynomial steps per point.  Returns (log4 r, X, Y) as float
-    arrays, with nan where max(|X|, |Y|) > big.
-    """
-    with mp.workdps(dps):
-        th = mp.mpf(phi)
-        c, s = mp.cos(th), mp.sin(th)
-        seed = []
-        for j in range(n):
-            r = mp.mpf(4)**(mp.mpf(j)/n)
-            seed.append(H_mp(r*c, r*s, n=260, dps=dps))
-        periods = {0: seed}
-        for k in range(1, kmax + 1):
-            periods[k] = [P_inv(*P_inv(a, b)) for a, b in periods[k - 1]]
-        for k in range(-1, kmin - 1, -1):
-            periods[k] = [P(*P(a, b)) for a, b in periods[k + 1]]
-        L, X, Y = [], [], []
-        for k in range(kmin, kmax + 1):
-            for j, (a, b) in enumerate(periods[k]):
-                L.append(k + j/n)
-                ok = abs(a) < big and abs(b) < big
-                X.append(float(a) if ok else np.nan)
-                Y.append(float(b) if ok else np.nan)
-    return np.array(L), np.array(X), np.array(Y)
 
 
 def unstable_branch(n=300, steps=60, side=-1):
@@ -492,9 +445,9 @@ def unstable_branch(n=300, steps=60, side=-1):
 def G_minus(X, Y, nmax=80, big=1e30):
     """Backward Green function of P (equal to that of Q = P o P), by
     P^{-1}(X, Y) = (2Y, 2X - 8Y^2) and, once |Y_n| > big,
-    G ~ 2^{-n} (log|Y_n| + log 8).  Zero where no escape occurs within
-    nmax steps (bounded backward orbit).  Double precision; numerical
-    illustration only."""
+    G ~ 2^{-n} (log|Y_n| + log 8).  Zero where escape is not detected
+    within nmax steps, which does not prove a bounded backward orbit.
+    Double precision; numerical illustration only."""
     X, Y = np.broadcast_arrays(np.asarray(X, float), np.asarray(Y, float))
     X, Y = X.copy(), Y.copy()
     G = np.zeros(X.shape)

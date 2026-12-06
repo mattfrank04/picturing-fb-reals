@@ -72,14 +72,7 @@ def main(out=None, modulus='u'):
     fmt = {l: (f'{2**l:g}' if l >= 0 else f'1/{2**(-l):g}') for l in lv}
     a.clabel(cs, fmt=fmt, fontsize=7, inline=True, inline_spacing=2,
              manual=[(x, y) for l, x, y in pos])
-    top = ('64, 256', '256, 1024')[c]
-    a.text(0.02, 0.02, f'contours: |{modulus}| = 4^k = 1/16, 1/4, … , {top}',
-           transform=a.transAxes, fontsize=7.5, color='0.3')
     a.plot(Z.real, Z.imag, 'o', ms=1.6, color='0.2', zorder=4)
-    a.text(0.02, 0.09, f'dots: zeros of {modulus}',
-           transform=a.transAxes, fontsize=7.5, color='0.3')
-    a.text(0.02, 0.055, 'dashes: |w| = 3/4 and 5/4',
-           transform=a.transAxes, fontsize=7.5, color='0.3')
     a.set_title(r'$\mathbf{S}=\{f(z) : f(4z)=4f(z)\}$, with curves where '
                 r'$|%s| = 4^k$' % modulus)
     a.set(**lim)
