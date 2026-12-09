@@ -5,7 +5,7 @@ in cache/ and is recomputed when missing or when --recompute is given:
 
   cache/edges.npy      the real edges of {f > 0}: rows (side, L, xi),
                        side = +1 (upper edge, w > 0) or -1 (lower edge),
-                       x = 4^L, xi = y/x - 1 at the zero (x, y) of f
+                       u = 4^L, xi = v/u - 1 at the zero (u, v) of f
 """
 import argparse
 from pathlib import Path
@@ -18,7 +18,7 @@ import fnum
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT/'cache'
 FIGURES = ROOT/'figures'
-FIG_SUFFIX = '_1206'          # date suffix of the figures in the paper
+FIG_SUFFIX = '_1209'          # date suffix of the figures in the paper
 
 W_LO = '-0.99032708742948748318'      # ends of S on the real axis
 W_HI = '0.85656537346597551055'

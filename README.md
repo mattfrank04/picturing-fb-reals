@@ -2,7 +2,9 @@
 
 Code for the paper *A Fatou–Bieberbach Definition of the Reals That Does Not
 Come from Exponential Quotients* by Matthew Frank (preprint:
-[doi:10.5281/zenodo.24907878](https://doi.org/10.5281/zenodo.24907878)).
+[arXiv:2612.11794](https://arxiv.org/abs/2612.11794); the version that
+goes with this release is at
+[doi:10.5281/zenodo.25024417](https://doi.org/10.5281/zenodo.25024417)).
 It produces every figure in the paper and recomputes each numerical
 claim in it; apart from the one certified enclosure below, these are
 floating-point illustrations, labelled as numerical in the paper.  No
@@ -10,14 +12,16 @@ proof in the paper depends on the code.
 
 The paper studies the unique entire function f on C^2 with
 
-    f(x, y) = f(4x, 4y)/4 + f(2y, 2x)^2,   f(0,0) = 0,   Df(0,0) = (1,0),
+    f(u, v) = f(4u, 4v)/4 + f(2v, 2u)^2,   f(0,0) = 0,   Df(0,0) = (1,0),
 
-and the set S = {f(x, y) : f(2y, 2x) = 0}, which satisfies
+and the set S = {f(u, v) : f(2v, 2u) = 0}, which satisfies
 D(0, 3/4) ⊆ S ⊆ D(0, 5/4).
 
 ## Notation (as in the paper)
 
-    M(x, y) = (y/2, x/2)  (7),         M^2 = 1/4
+    (u, v) linearized coordinates,     (x, y) coordinates in the basin
+    M(u, v) = (v/2, u/2),              M(x, y) = (y/2, x/2)  (7),
+    M^2 = 1/4
     T(x, y) = (x, y + 2x^2),           P = M o T:
     P(x, y) = (x^2 + y/2, x/2),        P^{-1}(x, y) = (2y, 2x - 8y^2)
     B = basin of 0 under P,            K = lim M^{-n} P^n on B
@@ -32,10 +36,9 @@ D(0, 3/4) ⊆ S ⊆ D(0, 5/4).
 Sets, written in bold in the paper, are plain capitals here.  The
 paper's table of notation gives the general conventions.
 
-Figure 2 labels the zero of f over w in S by (u, v) = M^{-1} K(w, 0),
-so that f(u, v) = 0 and f(v/2, u/2) = w; Figure 1, in the plane of
-(x, y), writes the real zeros as (x, y) and the points as (y/2, x/2).
-Everything in the code uses the (u, v) notation; there is no internal
+The zero of f over w in S is (u, v) = M^{-1} K(w, 0), so that
+f(u, v) = 0 and f(v/2, u/2) = w; Figure 1, in the (u, v)-plane, shows
+the real zeros (u, v) and the points (v/2, u/2).  There is no internal
 rescaling.
 
 ## Reproducing everything
@@ -44,7 +47,7 @@ With Python 3.13 (other recent versions should work):
 
     pip install -r requirements.txt
     python make_fig_contour.py     # Figure 1                     ~25 s
-    python make_fig_S.py           # Figure 2                     ~10 s
+    python make_fig_S.py           # Figure 2                     ~15 s
     python make_fig_R.py           # Figure 3                      ~5 s
     python make_fig_growth.py      # Figure 4 (Sec. 6)          ~15 s
     python verify_growth.py        # certified, Sec. 6           ~1 s
@@ -55,7 +58,7 @@ With Python 3.13 (other recent versions should work):
 
 The figures are written to `figures/` as `.pdf` (used in the paper) and
 `.png`, with a date suffix set by `FIG_SUFFIX` in `common.py`, e.g.
-`figures/fig_S_1206.pdf`; `--out FILE.pdf` writes elsewhere.  Outputs
+`figures/fig_S_1209.pdf`; `--out FILE.pdf` writes elsewhere.  Outputs
 are deterministic: rerunning a script on the same platform gives
 byte-identical files with the pinned library versions; elsewhere, fonts
 and system libraries may change the bytes but not the figures.  No
@@ -91,8 +94,8 @@ outside.
 
 | Paper | Script |
 |---|---|
-| Figure 1 (contours of f; the real zeros (x, y) and the points (y/2, x/2)) | `make_fig_contour.py` |
-| Figure 2 (S with the curves \|u\| = 4^k and the zeros of u) | `make_fig_S.py` |
+| Figure 1 (contours of f; the real zeros (u, v) and the points (v/2, u/2)) | `make_fig_contour.py` |
+| Figure 2 (S with the curves \|u\| = 4^k and the zeros of u; below, its corner at w_+ at three scales) | `make_fig_S.py` |
 | (not in the paper) S with \|v\| = 4^k and the zeros of v | `make_fig_S.py --modulus v` |
 | Figure 3 (the sets {x : exists m, nx - m in S}, n = 2, 4) | `make_fig_R.py` |
 | Figure 4, Sec. 6 (H(t, 0) with level curves of G^- and K^- in the real plane; A(t)/\|t\| and T(r)/r, T the Nevanlinna characteristic of f(t, 0)) | `make_fig_growth.py` |
@@ -151,14 +154,14 @@ when missing, or with `--recompute`.  It is not part of the repository
 
 The real dynamics pictured in the related paper *Log-Periodic
 Oscillations toward the Edge of an Attracting Basin* (preprint:
-[doi:10.5281/zenodo.24908078](https://doi.org/10.5281/zenodo.24908078))
+[doi:10.5281/zenodo.25024410](https://doi.org/10.5281/zenodo.25024410))
 are computed in the separate repository `picturing-fb-dynamics`.  The
 two repositories are independent: neither imports from or depends on a
 release of the other.
 The module `fnum.py` is shared by copying; the two copies are identical
 byte for byte, with SHA-256
 
-    5461bb70f15485d8f8024d1621dbb8115c38f82fbbe178f44bc803cd9f35c746
+    47f615c55410b81e212a824cfb01b35b3511bdd41d87b6132f4853cc2a9e12a4
 
 and the file refers to no numbered result of either paper, so that it
 can stay identical as the papers change.  To check, run
@@ -192,13 +195,13 @@ release of this code are licensed under the Creative Commons
 Attribution 4.0 International License (CC BY 4.0).
 
 The paper itself is not part of this repository; it is available on
-arXiv under CC BY 4.0, a separate license from that of the code.
+Zenodo under CC BY 4.0, a separate license from that of the code.
 
 ## Versions
 
 - v1.0.0 (tag `v1.0.0`, archived on Zenodo as
   doi:10.5281/zenodo.24444648) goes with the version of the paper
-  submitted to arXiv on November 22, 2026.
+  submitted to arXiv on November 22, 2026, arXiv:2612.11794v1.
 - v1.1.0 goes with the revised version.  Changes: enclosures printed by
   `verify_growth.py` are rounded outward (the last digit of the lower
   endpoints drops by one); `K`, `K_w`, `K_w_mp` and `uv_from_w` return
@@ -235,6 +238,30 @@ arXiv under CC BY 4.0, a separate license from that of the code.
   paper's preprint record.  The regenerated figures are
   byte-identical to those of v1.3.0 apart from their names, and every
   number is unchanged.
+- v1.5.0 goes with the version of December 9, 2026, in which
+  Theorem C^d holds for every |c| > 1 and Theorem D^d for every real
+  c > 1, through a rigidity theorem of Cantat and Dujardin; the new
+  Appendix B proves both from a proposition of theirs with a short
+  proof.  Lemma 7.12 (one-sided edges) replaces Proposition 7.12 of
+  December 6 (the exceptional parameters); every other number in
+  Section 7 is unchanged.  None of this involves computation by
+  machine.  Figure 2 gains a lower row: the corner of S at its right
+  end w_+ at the scales lambda_u^-7, lambda_u^-8 and lambda_u^-9,
+  where lambda_u = (3 + sqrt 13)/4 is the unstable eigenvalue at the
+  saddle point q, with the curves |u| = 4^k, the zeros of u, and ticks
+  giving Re w and Im w.  The boundary of S repeats from each panel to
+  the next, and the curves from the first to the third, with k larger
+  by 1.  S is now filled in the light blue of Figure 3, with a dark
+  blue boundary, and the level curves are coloured from purple to
+  green, on one scale in the lower row.  Figure 4 fills the real basin
+  light gray, as in the log-periodic paper.  As in that paper, the
+  paper now writes (u, v) for linearized coordinates and (x, y) for
+  coordinates in the basin, so Figure 1's axes read u and v; the
+  docstring of `fnum.py`, shared with picturing-fb-dynamics, says so.
+  The figure suffix is `_1209`; Figure 3 is byte-identical to that of
+  v1.4.0 apart from its name, and every number is unchanged.  This
+  README and the citation metadata also change, with the DOIs of the
+  new versions of the two papers.
 
 ## Citation
 

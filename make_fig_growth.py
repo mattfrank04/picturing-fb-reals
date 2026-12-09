@@ -1,12 +1,12 @@
 """Figure 4 (Section 6): growth of f along the real axis and on circles.
 
 Left: the paths H(t, 0) for t > 0 (gold) and t < 0 (brown, dotted), each
-to the edge of the window, in the real plane, with the boundary of the real
-basin Omega, the real points K^- of R^2 with bounded backward orbits,
-through the saddle q = (3/4, 3/8) (dark purple), and level curves
-(green) of the backward Green function G^- = 1/3, 2/3, ..., 3, light
-to dark.  Right, against log_4|t|: A(t)/|t| for t < 0 (brown, dotted) and
-t > 0 (gold), where
+to the edge of the window, in the real plane, with the real basin Omega
+(filled light gray) and its boundary, the real points K^- of R^2 with
+bounded backward orbits, through the saddle q = (3/4, 3/8) (dark
+purple), and level curves (green) of the backward Green function
+G^- = 1/3, 2/3, ..., 3, light to dark.  Right, against log_4|t|:
+A(t)/|t| for t < 0 (brown, dotted) and t > 0 (gold), where
 A(t) = G^-(H(t, 0)), and T(|t|)/|t| (black) for the Nevanlinna
 characteristic T of t -> f(t, 0), dashed.  One legend under each panel.
 
@@ -39,6 +39,7 @@ PURPLE = '#5b2c83'                  # K^- (dark purple)
 DOT = 1.9                           # 0.6 of the former marker size 3
 S_MAX = 3.5                         # right panel: 0 <= log_4 r <= 3.5
 N_PHI = 2000                        # angles in [0, pi/3] for T(r)
+GRAY_FILL = '#f0f0f0'               # the real basin, as in the other paper
 
 
 def characteristic(r):
@@ -85,9 +86,12 @@ def main(out=None):
 
     fig = plt.figure(figsize=FIGSIZE)
     a, b = fig.add_axes(AX_LEFT), fig.add_axes(AX_RIGHT)
-    a.contour(xs, ys, G, levels=LEV, colors=cols, linewidths=.6)
+    a.contourf(xs, ys, inside.astype(float), levels=[.5, 1.5],
+               colors=[GRAY_FILL], zorder=0)
+    a.contour(xs, ys, G, levels=LEV, colors=cols, linewidths=.6,
+              zorder=1)
     a.contour(xs, ys, inside.astype(float), levels=[.5], colors='k',
-              linewidths=.8)
+              linewidths=.8, zorder=2)
     a.plot(Hp[0].real, Hp[1].real, color=GOLD, lw=1.1)
     a.plot(Hn[0].real, Hn[1].real, color=BROWN, lw=1.1, ls=DOT_LS)
     for side in (-1, 1):                    # U into 0, U' outward

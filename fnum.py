@@ -6,8 +6,12 @@ picturing-fb-reals and picturing-fb-dynamics, which accompany two
 papers by Matthew Frank.  It refers to no numbered result of either
 paper; each repository's README gives the correspondence.
 
-    M(x, y) = (y/2, x/2),               M^{-1}(x, y) = (2y, 2x),
-    M^2 = 1/4,                          T(x, y) = (x, y + 2x^2),
+(u, v) are linearized coordinates, in the domain of H, and (x, y) are
+coordinates in the basin; M acts on both:
+
+    M(u, v) = (v/2, u/2),               M(x, y) = (y/2, x/2),
+    M^{-1}(u, v) = (2v, 2u),            M^2 = 1/4,
+    T(x, y) = (x, y + 2x^2),
     P = M o T:  P(x, y) = (x^2 + y/2, x/2),
     P^{-1}(x, y) = (2y, 2x - 8y^2).
 
@@ -16,7 +20,7 @@ K = lim 4^n Q^n = lim M^{-n} P^n on B (the linearization),
 H = (f, g) = K^{-1}, g(z) = f(M^{-1} z)/2, and f is the entire function
 with
 
-    f(4x, 4y) = 4f(x, y) - 4f(2y, 2x)^2,  f(0,0) = 0,  Df(0,0) = (1, 0).
+    f(4u, 4v) = 4f(u, v) - 4f(2v, 2u)^2,  f(0,0) = 0,  Df(0,0) = (1, 0).
 
 V_g = {z : f(4z) = 4f(z)} = {g = 0} = H^{-1}(C x {0}) is mapped by f onto
 S = {f(z) : f(4z) = 4f(z)} = {w : (w, 0) in B},
