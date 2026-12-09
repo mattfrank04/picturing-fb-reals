@@ -18,10 +18,16 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "10.5281/zenodo.24907878",
+      "identifier": "10.5281/zenodo.25024417",
       "relation": "isSupplementTo",
       "resource_type": "publication-preprint",
       "scheme": "doi"
+    },
+    {
+      "identifier": "arXiv:2612.11794",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint",
+      "scheme": "arxiv"
     }
   ]
 }

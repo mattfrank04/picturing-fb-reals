@@ -1,6 +1,7 @@
 """Figure 1: contours of f on [-3,3]^2 (top); on [-1,2]^2, the contours
-f = +-1, the real zero curve of f, and the points (y/2, x/2) for its
-real zeros (x, y) (bottom).  In the code these zeros are written
+f = +-1, the real zero curve of f, and the points (v/2, u/2) for its
+real zeros (u, v) (bottom).  As in the paper, (u, v) are the
+linearized coordinates, the domain of f; the zeros are computed as
 (u, v) = M^{-1} K(w, 0), w real in S, as in make_fig_S.py.
 
 Contours: double-precision H (Taylor series with backward iteration).
@@ -29,7 +30,7 @@ def zero_curve(ax, X, Y, F):
     for p in zc.allsegs[0]:
         if len(p) < 2:
             continue
-        w = fnum.f(p[:, 1]/2, p[:, 0]/2).real    # w = f(y/2, x/2)
+        w = fnum.f(p[:, 1]/2, p[:, 0]/2).real    # w = f(v/2, u/2)
         for k in range(len(p) - 1):
             segs.append(p[k:k + 2])
             cols.append(RED if w[k] + w[k + 1] > 0 else BLUE)
@@ -81,8 +82,8 @@ def main(out=None):
     ax.add_patch(plt.Rectangle((-1, -1), 3, 3, fill=False, ec='0.3',
                                lw=.8, ls=':'))
     ax.set(xlim=(x0, x1), ylim=(x0, x1), aspect='equal')
-    ax.set_xlabel('$x$', labelpad=1)
-    ax.set_ylabel('$y$')
+    ax.set_xlabel('$u$', labelpad=1)
+    ax.set_ylabel('$v$')
     ax.set_title('Integer contours of $f$ on $[-3,3]^2$', fontsize=11)
 
     # bottom: [-1,2]^2, the zeros (u, v) and the points (v/2, u/2)
@@ -107,10 +108,10 @@ def main(out=None):
         b.plot(px[keep], py[keep], color=RED if end > 0 else BLUE,
                lw=1.3, ls=(0, (4, 2.5)), zorder=5)
     b.set(xlim=(a0, a1), ylim=(a0, a1), aspect='equal')
-    b.set_xlabel('$x$', labelpad=1)
-    b.set_ylabel('$y$')
+    b.set_xlabel('$u$', labelpad=1)
+    b.set_ylabel('$v$')
     b.set_title('Contours $f=\\pm1$ and $f=0$ on $[-1,2]^2$, and the '
-                'points $(y/2,x/2)$', fontsize=11)
+                'points $(v/2,u/2)$', fontsize=11)
     common.savefig(fig, out, dpi=140)
 
 
